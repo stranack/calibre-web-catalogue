@@ -214,7 +214,12 @@ main { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter) 64px; }
 
 /* ---- Shelf: covers stand on a ledge -------------------------------- */
 
+/* position: relative makes the track the containing block for anything
+   absolutely positioned inside it (the cards' visually-hidden labels), so the
+   track clips them. Without it they sit out past the right edge of the page,
+   and phones zoom the whole page out to fit them. */
 .shelf-track {
+  position: relative;
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
   margin: 0 calc(var(--gutter) * -1); padding: 4px var(--gutter) 6px;
   scroll-padding-inline: var(--gutter);
