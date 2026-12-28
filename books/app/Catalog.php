@@ -380,7 +380,14 @@ final class Catalog
 
     public function authors(): array
     {
-        return self::typed($this->db->query('SELECT a.id, a.name, a.sort, COUNT(*) AS n FROM authors a JOIN books_authors_link l ON l.author = a.id GROUP BY a.id ORDER BY COALESCE(NULLIF(a.sort, \'\'), a.name) COLLATE NOCASE')->fetchAll());
+        $rows = self::typed($this->db->query('SELECT a.id, a.name, a.sort, COUNT(*) AS n FROM authors a JOIN books_authors_link l ON l.author = a.id GROUP BY a.id ORDER BY COALESCE(NULLIF(a.sort, \'\'), a.name) COLLATE NOCASE')->fetchAll());
+        $keys = [];
+        foreach ($rows as $r) {
+            $keys[$r['id']] = sort_key((string) ($r['sort'] ?: $r['name']));
+        }
+        // PHP 8 sorts are stable, so ties keep the order from the query.
+        usort($rows, fn($a, $b) => strcasecmp($keys[$a['id']], $keys[$b['id']]));
+        return $rows;
     }
 
     /**
@@ -407,7 +414,7 @@ final class Catalog
     {
         $rows = self::typed($this->db->query('SELECT s.id, s.name, COALESCE(NULLIF(s.sort, \'\'), s.name) AS sort, COUNT(*) AS n FROM series s JOIN books_series_link l ON l.series = s.id GROUP BY s.id')->fetchAll());
         foreach ($rows as &$r) {
-            $r['sort'] = without_article((string) $r['sort']);
+            $r['sort'] = sort_key(without_article((string) $r['sort']));
         }
         unset($r);
         usort($rows, fn($a, $b) => strcasecmp($a['sort'], $b['sort']) ?: strcasecmp($a['name'], $b['name']));

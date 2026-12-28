@@ -39,7 +39,7 @@ if ($by === 'authors') {
 // Group under initial letters; anything that isn't A–Z goes under "#".
 $groups = [];
 foreach ($rows as $r) {
-    $first = strtoupper(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', mb_substr(ltrim($keyOf($r)), 0, 1)) ?: '#');
+    $first = strtoupper(mb_substr(sort_key($keyOf($r)), 0, 1));
     $letter = preg_match('/^[A-Z]$/', $first) ? $first : '#';
     $groups[$letter][] = $r;
 }

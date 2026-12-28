@@ -226,6 +226,85 @@ function without_article(string $name): string
     return preg_replace('/^(?:the|an|a)\s+(?=\S)/iu', '', $name) ?? $name;
 }
 
+/**
+ * Plain A-Z version of a name for sorting and grouping, so "Åre" files under A
+ * and "Héctor" beside "Hector". Uses its own table because iconv's results
+ * depend on the server.
+ */
+function sort_key(string $name): string
+{
+    static $map = null;
+    if ($map === null) {
+        $map = [];
+        foreach ([
+            'A' => 'ÀÁÂÃÄÅĀĂĄǍǞǠǺȀȂȦḀẠẢẤẦẨẪẬẮẰẲẴẶ',
+            'AE' => 'Æ',
+            'B' => 'ḂḄḆ',
+            'C' => 'ÇĆĈĊČḈ',
+            'D' => 'ĎḊḌḎḐḒĐÐ',
+            'E' => 'ÈÉÊËĒĔĖĘĚȄȆȨḔḖḘḚḜẸẺẼẾỀỂỄỆ',
+            'F' => 'Ḟ',
+            'G' => 'ĜĞĠĢǦǴḠ',
+            'H' => 'ĤȞḢḤḦḨḪĦ',
+            'I' => 'ÌÍÎÏĨĪĬĮİǏȈȊḬḮỈỊ',
+            'J' => 'Ĵ',
+            'K' => 'ĶǨḰḲḴ',
+            'L' => 'ĹĻĽḶḸḺḼŁ',
+            'M' => 'ḾṀṂ',
+            'N' => 'ÑŃŅŇǸṄṆṈṊ',
+            'O' => 'ÒÓÔÕÖŌŎŐƠǑǪǬȌȎȪȬȮȰṌṎṐṒỌỎỐỒỔỖỘỚỜỞỠỢØ',
+            'OE' => 'Œ',
+            'P' => 'ṔṖ',
+            'R' => 'ŔŖŘȐȒṘṚṜṞ',
+            'S' => 'ŚŜŞŠȘṠṢṤṦṨ',
+            'T' => 'ŢŤȚṪṬṮṰ',
+            'Th' => 'Þ',
+            'U' => 'ÙÚÛÜŨŪŬŮŰŲƯǓǕǗǙǛȔȖṲṴṶṸṺỤỦỨỪỬỮỰ',
+            'V' => 'ṼṾ',
+            'W' => 'ŴẀẂẄẆẈ',
+            'X' => 'ẊẌ',
+            'Y' => 'ÝŶŸȲẎỲỴỶỸ',
+            'Z' => 'ŹŻŽẐẒẔ',
+            'a' => 'àáâãäåāăąǎǟǡǻȁȃȧḁạảấầẩẫậắằẳẵặ',
+            'ae' => 'æ',
+            'b' => 'ḃḅḇ',
+            'c' => 'çćĉċčḉ',
+            'd' => 'ďḋḍḏḑḓđð',
+            'e' => 'èéêëēĕėęěȅȇȩḕḗḙḛḝẹẻẽếềểễệ',
+            'f' => 'ḟ',
+            'g' => 'ĝğġģǧǵḡ',
+            'h' => 'ĥȟḣḥḧḩḫẖħ',
+            'i' => 'ìíîïĩīĭįǐȉȋḭḯỉịı',
+            'j' => 'ĵǰ',
+            'k' => 'ķǩḱḳḵ',
+            'l' => 'ĺļľḷḹḻḽł',
+            'm' => 'ḿṁṃ',
+            'n' => 'ñńņňǹṅṇṉṋ',
+            'o' => 'òóôõöōŏőơǒǫǭȍȏȫȭȯȱṍṏṑṓọỏốồổỗộớờởỡợø',
+            'oe' => 'œ',
+            'p' => 'ṕṗ',
+            'r' => 'ŕŗřȑȓṙṛṝṟ',
+            's' => 'śŝşšșṡṣṥṧṩ',
+            'ss' => 'ß',
+            't' => 'ţťțṫṭṯṱẗ',
+            'th' => 'þ',
+            'u' => 'ùúûüũūŭůűųưǔǖǘǚǜȕȗṳṵṷṹṻụủứừửữự',
+            'v' => 'ṽṿ',
+            'w' => 'ŵẁẃẅẇẉẘ',
+            'x' => 'ẋẍ',
+            'y' => 'ýÿŷȳẏẙỳỵỷỹ',
+            'z' => 'źżžẑẓẕ',
+        ] as $plain => $accented) {
+            foreach (mb_str_split($accented) as $ch) {
+                $map[$ch] = $plain;
+            }
+        }
+    }
+    // Also drop combining accents, for names stored as letter + accent.
+    $name = preg_replace('/\p{Mn}+/u', '', $name) ?? $name;
+    return trim(strtr($name, $map));
+}
+
 function series_number($idx): string
 {
     $f = (float) $idx;
