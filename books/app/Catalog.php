@@ -402,9 +402,16 @@ final class Catalog
         return array_slice($out, 0, $limit);
     }
 
+    /** Every series with its book count, sorted without a leading A, An or The. */
     public function seriesList(): array
     {
-        return self::typed($this->db->query('SELECT s.id, s.name, COUNT(*) AS n FROM series s JOIN books_series_link l ON l.series = s.id GROUP BY s.id ORDER BY COALESCE(NULLIF(s.sort, \'\'), s.name) COLLATE NOCASE')->fetchAll());
+        $rows = self::typed($this->db->query('SELECT s.id, s.name, COALESCE(NULLIF(s.sort, \'\'), s.name) AS sort, COUNT(*) AS n FROM series s JOIN books_series_link l ON l.series = s.id GROUP BY s.id')->fetchAll());
+        foreach ($rows as &$r) {
+            $r['sort'] = without_article((string) $r['sort']);
+        }
+        unset($r);
+        usort($rows, fn($a, $b) => strcasecmp($a['sort'], $b['sort']) ?: strcasecmp($a['name'], $b['name']));
+        return $rows;
     }
 
     /** Name of an author, tag, series or publisher by id. */

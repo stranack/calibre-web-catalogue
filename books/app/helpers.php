@@ -219,6 +219,13 @@ function check_icon(): string
     return '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 
+/** A name as it should be filed: "The Expanse" sorts as "Expanse". */
+function without_article(string $name): string
+{
+    $name = trim($name);
+    return preg_replace('/^(?:the|an|a)\s+(?=\S)/iu', '', $name) ?? $name;
+}
+
 function series_number($idx): string
 {
     $f = (float) $idx;

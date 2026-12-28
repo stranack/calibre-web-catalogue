@@ -33,7 +33,7 @@ if ($by === 'authors') {
     $param = 'series';
     $title = 'Series';
     $intro = number_format(count($rows)) . ' series.';
-    $keyOf = fn($r) => (string) $r['name'];
+    $keyOf = fn($r) => (string) $r['sort'];
 }
 
 // Group under initial letters; anything that isn't A–Z goes under "#".
